@@ -1,0 +1,7 @@
+{
+  "id": "vue-admin",
+  "version": "0.1.0",
+  "framework": "vue3",
+  "variables": { "projectName": { "type": "string", "required": true } },
+  "features": ["monorepo", "shared-ui", "project-index", "architecture-policy", "ci"]
+}

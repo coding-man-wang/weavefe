@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "name": "__PROJECT_NAME__",
+  "sourceDir": "src",
+  "featureDir": "features",
+  "publicEntry": "index.ts"
+}
