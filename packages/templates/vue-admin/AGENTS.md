@@ -1,0 +1,9 @@
+# WeaveFE 项目研发指南
+
+- 技术栈：Vue 3 + TypeScript + Vite，使用 pnpm 工作区（Workspace）。请在工作区根目录执行命令。
+- 应用位于 apps/，跨应用共享组件位于 packages/ui。
+- 业务模块自动发现范围为 apps/*/src/features/。每个业务模块通过 index.ts 暴露公开能力，模块外部使用公开入口。公共层（shared）不得依赖业务层；共享包（packages）不得依赖应用（apps）。
+- 源码与已批准的 engineering/*.json 是事实和规则的权威来源；生成的 .weavefe/index.json 可以重新生成。需要时执行 pnpm context 或 pnpm exec weavefe context build --json 刷新事实索引；修改前检查实际源码。
+- 可以直接创建文件，也可以执行 pnpm exec weavefe generate feature <name> --app admin；不强制使用生成器，不得覆盖已有模块。
+- 使用 pnpm check:arch、pnpm lint、pnpm typecheck、pnpm test、pnpm build 验证修改。分析不完整时如实报告；不得绕过检查，也不得放宽规则以使修改通过。
+- 未经明确评审，不得修改 engineering/policy.json 或 CI 检查规则。

@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "appPatterns": ["apps/*"],
+  "packagePatterns": ["packages/*"],
+  "aliasPrefix": "@/"
+}

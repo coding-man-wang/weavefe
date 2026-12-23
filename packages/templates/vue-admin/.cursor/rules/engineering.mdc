@@ -1,0 +1,5 @@
+---
+description: WeaveFE 项目架构与工程验证入口
+alwaysApply: true
+---
+遵循仓库中的 AGENTS.md 与 engineering/ 工程配置，使用文档中规定的项目本地命令。依据实际源码及检查结果进行验证，优先使用已有业务模块的公开入口。

@@ -1,0 +1,20 @@
+{
+  "name": "create-weavefe",
+  "version": "0.1.0",
+  "description": "初始化 WeaveFE Vue 后台管理工作区",
+  "type": "module",
+  "bin": {
+    "create-weavefe": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "commander": "^14.0.2",
+    "zod": "^4.1.12"
+  },
+  "license": "MIT"
+}

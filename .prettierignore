@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.git/
+.weavefe/
+.weavefe-tooling/
+release/
+pnpm-lock.yaml
+*.tgz
