@@ -1,6 +1,6 @@
-# WeaveFE · V0.2.0
+# WeaveFE · V0.3.0
 
-面向人类开发者与 编程智能体（Coding Agent）的前端工程工具链。**不绑定 FE-Agent，不要求通过生成器编写代码，不内置大语言模型（LLM）。** V0.2 在工程治理基础上增加组件契约、组件注册中心（Registry）、交互工作台与真实业务复用；智能体前端 SDK、性能治理、智能 CI/CD 与完整作品集属于后续版本。
+面向人类开发者与 编程智能体（Coding Agent）的前端工程工具链。**不绑定 FE-Agent，不要求通过生成器编写代码，不内置大语言模型（LLM）。** V0.3 在工程治理及组件生态基础上增加框架无关 Agent Core、Vue 适配器、Agent UI 和可运行 Agent 控制台；性能治理、智能 CI/CD 与完整作品集属于后续版本。
 
 ## 1. 环境
 
@@ -16,7 +16,7 @@ pnpm test
 pnpm test:e2e
 ```
 
-pnpm build 在 release/ 打包 @weavefe/cli 与 create-weavefe。内部模块不单独发布。pnpm test 会先构建，并执行 Node 测试；pnpm test:e2e 使用真正打包的 npm 文件，在临时目录创建全新工程并验证。首次需要访问 npm 包仓库（Registry）。
+pnpm build 在 release/ 打包 @weavefe/cli、create-weavefe，以及三个独立 Agent SDK。其他内部工具链模块不单独发布。pnpm test 会先构建，并执行 Node 测试；pnpm test:e2e 使用真正打包的 npm 文件，在临时目录创建全新工程并验证。首次需要访问 npm 包仓库（Registry）。
 
 ## 3. 直接创建用户工程（无需发布 npm）
 
@@ -28,7 +28,7 @@ pnpm install
 pnpm dev
 ```
 
-也可以使用交付 ZIP 内 release/create-weavefe-0.2.0.tgz（在另一个临时 Node 项目本地安装，然后 pnpm exec create-weavefe my-admin）。生成的项目自带 .weavefe-tooling/weavefe-cli-0.2.0.tgz 并将它声明成开发依赖，完全不依赖尚未发布的私有包。日后正式发布才可以使用 pnpm create weavefe my-admin。
+也可以使用交付 ZIP 内 release/create-weavefe-0.3.0.tgz（在另一个临时 Node 项目本地安装，然后 pnpm exec create-weavefe my-admin）。生成的项目自带 .weavefe-tooling/weavefe-cli-0.3.0.tgz 并将它声明成开发依赖，完全不依赖尚未发布的私有包。日后正式发布才可以使用 pnpm create weavefe my-admin。
 
 运行后使用 Vite 输出的本地地址。示例提供真实 Vue 订单列表、关键词和状态联合筛选、空状态；所有数据是模拟数据。五个真实组件来自独立共享 UI 包：PageHeader、MetricCard、StatusBadge、FilterBar、EmptyState。
 
@@ -58,6 +58,10 @@ pnpm verify
 - packages/policy-engine: 独立消费索引和规则的确定性检查。
 - packages/component-registry: 组件契约、Vue API 提取、公开入口校验和确定性检索。
 - 模板 apps/workbench: 真实组件可交互预览、属性控制、事件记录和组合示例。
+- packages/agent-core：事件协议、状态机、流式传输、运行客户端。
+- packages/agent-vue：Vue Composable 适配。
+- packages/agent-ui：可复用运行检查、审批、Diff 和 Trace UI。
+- 模板 apps/agent-console：Agent 协议演示控制台及模拟 SSE 服务。
 - tests: 工具链测试；scripts/e2e.mjs: 真实生成工程验收。
 - docs/ARCHITECTURE.md：总设计、决策和范围；docs/ROADMAP.md：后续路线；docs/TEST_REPORT.md：实际报告。
 
@@ -76,3 +80,7 @@ pnpm verify
 ## 9. 中文化约定
 
 面向研发人员的说明、Agent 指令、模块说明、源码注释、CLI 自有提示、规则诊断消息和测试名称以简体中文为主。英文技术术语可保留中文解释；命令名、包名、文件路径、代码标识符、JSON 字段、规则编号、状态枚举和退出码保持英文原样，以保障自动化集成。依赖工具生成的原生帮助信息及错误、真实日志、MIT 许可证原文保持原样。
+
+## Agent 前端 SDK（V0.3）
+
+生成工程执行 `pnpm dev:agent`（Vite 输出的本地地址），通过真实 HTTP/SSE 演示协议体验断线重连、审批、Diff、Trace、取消和失败场景。Core、Vue、UI 三个 SDK 以独立本地 npm tarball 安装；不调用 LLM，不修改真实仓库。可导入 FE-Agent Harness inspect 工件只读展示。直接对接真实后端需要实现新协议与认证/授权桥接，尚未执行真实 FE-Agent API 联调。详见 docs/AGENT_SDK.md、docs/UPGRADE_V0.3.md。

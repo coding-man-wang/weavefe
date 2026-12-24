@@ -11,3 +11,5 @@
 - 新增 UI 之前先执行 pnpm components search "<关键词>" --json 与 pnpm components inspect <id> --json，并检查真实源码。
 - 共享组件新增或 API 变更需同步 packages/ui/src/index.ts 和 registry.json；工程配置为 engineering/components.json。执行 pnpm check:components；检查不完整不可视作可复用证明。
 - FilterBar 负责输入输出，业务状态与请求由业务模块管理。工作台预览不是测试或上线证明。
+
+- Agent 控制台位于 apps/agent-console；SDK 的运行事实只由服务端事件决定。模拟服务禁止读写真实仓库或调用模型；暂停观察不等于取消后端任务。

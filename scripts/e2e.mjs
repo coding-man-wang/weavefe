@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const source=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'weavefe-e2e-'))
 const runner=path.join(tmp,'runner');fs.mkdirSync(runner)
-fs.writeFileSync(path.join(runner,'package.json'),JSON.stringify({name:'weavefe-e2e-runner',private:true,packageManager:'pnpm@11.25.0',dependencies:{'create-weavefe':'file:'+path.join(source,'release/create-weavefe-0.2.0.tgz').replaceAll('\\','/')}}))
+fs.writeFileSync(path.join(runner,'package.json'),JSON.stringify({name:'weavefe-e2e-runner',private:true,packageManager:'pnpm@11.25.0',dependencies:{'create-weavefe':'file:'+path.join(source,'release/create-weavefe-0.3.0.tgz').replaceAll('\\','/')}}))
 const steps=[]
 function run(cwd,args,expected=0,{json=false}={}){
  const result=spawnSync('pnpm',args,{cwd,encoding:'utf8',shell:process.platform==='win32',timeout:240000,maxBuffer:8*1024*1024})
@@ -25,6 +25,7 @@ try{
  run(runner,['exec','create-weavefe','sample-admin']);const app=path.join(runner,'sample-admin')
  assert(fs.readFileSync(path.join(app,'.gitignore'),'utf8').includes('node_modules/'))
  assert(!fs.existsSync(path.join(app,'_gitignore')))
+ for(const p of ['agent-core','agent-vue','agent-ui'])assert(fs.existsSync(path.join(app,'.weavefe-tooling/weavefe-'+p+'-0.3.0.tgz')))
  run(runner,['exec','create-weavefe','sample-admin'],1)
  run(app,['install','--no-frozen-lockfile'])
  run(app,['install','--frozen-lockfile'])
@@ -43,6 +44,7 @@ try{
  fs.writeFileSync(catFile,originalCatalog)
  run(app,['check:components'])
  assert(fs.existsSync(path.join(app,'apps/workbench/dist/index.html')))
+ assert(fs.existsSync(path.join(app,'apps/agent-console/dist/index.html')))
 
  run(app,['exec','weavefe','generate','feature','users','--app','admin','--dry-run','--json'],0,{json:true});assert(!fs.existsSync(path.join(app,'apps/admin/src/features/users')))
  run(app,['exec','weavefe','generate','feature','users','--app','admin'])
@@ -57,7 +59,7 @@ try{
  fs.unlinkSync(bad)
  run(app,['check:arch'])
  // 只保存验证证据，不写入执行机器的具体工作目录。
- fs.mkdirSync(path.join(source,'release'),{recursive:true});fs.writeFileSync(path.join(source,'release/e2e-summary.json'),JSON.stringify({status:'passed',steps,initial:{modules:idx.modules.length,files:idx.files.length,dependencies:idx.dependencies.length},manualAndGenerated:idx2.modules.map(m=>m.name),components:registry.components.map(c=>c.id),workbenchBuild:true},null,2)+'\n')
+ fs.mkdirSync(path.join(source,'release'),{recursive:true});fs.writeFileSync(path.join(source,'release/e2e-summary.json'),JSON.stringify({status:'passed',steps,initial:{modules:idx.modules.length,files:idx.files.length,dependencies:idx.dependencies.length},manualAndGenerated:idx2.modules.map(m=>m.name),components:registry.components.map(c=>c.id),workbenchBuild:true,agentConsoleBuild:true,agentSdkTarballs:3},null,2)+'\n')
  console.log('E2E PASSED',steps.length,'command checks')
  if(process.env.WEAVEFE_KEEP_E2E==='1')console.log('Kept sample:',app)
 }catch(e){console.error(e);console.error('Diagnostic workspace:',tmp);process.exitCode=1}

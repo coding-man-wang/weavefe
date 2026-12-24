@@ -55,7 +55,7 @@ test('真实生成源码通过检查并发现 Vue 与工作区导入', (t) => {
   const r = fixture(t)
   const idx = buildIndex(r)
   assert.equal(report(r).status, 'passed')
-  assert.equal(idx.units.length, 3)
+  assert.equal(idx.units.length, 4)
   assert.equal(idx.modules[0]?.name, 'orders')
   assert(idx.dependencies.some((e) => e.specifier === '@test-admin/ui' && e.targetKind === 'local'))
   assert(
@@ -236,7 +236,7 @@ test('模板清单描述生成计划且不复制至业务项目', (t) => {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'weavefe-manifest-'))
   t.after(() => fs.rmSync(parent, { recursive: true, force: true }))
   const p = planTemplate(template, parent, 'test-admin')
-  assert.deepEqual(describePlan(p).template, { id: 'vue-admin', version: '0.2.0' })
+  assert.deepEqual(describePlan(p).template, { id: 'vue-admin', version: '0.3.0' })
   assert(!p.entries.some((x) => x.path === '_template.json'))
   executePlan(p)
   assert(!fs.existsSync(path.join(p.target, '_template.json')))

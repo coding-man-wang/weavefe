@@ -1,1 +1,6 @@
-{"name":"@weavefe/policy-engine","version":"0.2.0","private":true,"type":"module"}
+{
+  "name": "@weavefe/policy-engine",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module"
+}

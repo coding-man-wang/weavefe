@@ -1,6 +1,6 @@
 {
   "id": "vue-admin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "framework": "vue3",
   "variables": {
     "projectName": {
@@ -15,6 +15,8 @@
     "architecture-policy",
     "ci",
     "component-registry",
-    "component-workbench"
+    "component-workbench",
+    "agent-sdk",
+    "agent-console"
   ]
 }
