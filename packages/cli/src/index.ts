@@ -1,4 +1,5 @@
 import { Command } from 'commander'
+import { registerCi } from './ci.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { VERSION,findRoot,loadConfig,safePath } from '../../contracts/src/index.js'
@@ -83,4 +84,5 @@ components.command('inspect <id>').description('查看指定组件契约及公�
     else { console.log(c.description); console.log("import { " + c.exportName + " } from '" + c.packageName + "'"); print({props:c.props,events:c.events,preview:c.preview}) }
   })
 })
-try{cli.parse()}catch(e){console.error(e instanceof Error?e.message:String(e));process.exitCode=1}
+registerCi(cli,root)
+cli.parseAsync().catch(e=>{console.error(e instanceof Error?e.message:String(e));process.exitCode=1})

@@ -1,10 +1,19 @@
 {
   "name": "@weavefe/agent-core",
-  "version": "0.3.0",
+  "version": "0.5.0",
   "description": "框架无关的 Agent 协议、事件归约与流式生命周期客户端",
   "type": "module",
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
-  "files": ["dist"],
-  "dependencies": { "zod": "^4.1.12" },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "zod": "^4.1.12"
+  },
   "license": "MIT"
 }

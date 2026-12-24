@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync, lstatSync, existsSync } from 'node:fs'
 import path from 'node:path'
 
-export const VERSION = '0.3.0'
+export const VERSION = '0.5.0'
 export const ruleIds = ['ARCH-001','ARCH-002','ARCH-003','ARCH-004','ARCH-005','ARCH-006','ARCH-007'] as const
 export type RuleId = typeof ruleIds[number]
 export const descriptions: Record<RuleId,string> = {

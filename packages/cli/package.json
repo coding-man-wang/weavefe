@@ -1,6 +1,6 @@
 {
   "name": "@weavefe/cli",
-  "version": "0.3.0",
+  "version": "0.5.0",
   "description": "项目本地前端工程工具链",
   "type": "module",
   "bin": {

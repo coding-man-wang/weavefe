@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "browserWorkspaces": [
+    "@__PROJECT_NAME__/agent-console"
+  ]
+}

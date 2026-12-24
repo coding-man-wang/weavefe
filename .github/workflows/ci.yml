@@ -14,3 +14,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
+        env:
+          WEAVEFE_E2E_BROWSER: "1"
+          WEAVEFE_E2E_INSTALL_BROWSER: "1"

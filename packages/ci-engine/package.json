@@ -1,0 +1,7 @@
+{
+  "name": "@weavefe/ci-engine",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "description": "Git 变更分析、验证计划、执行证据与本地交付治理"
+}

@@ -1,49 +1,66 @@
-# WeaveFE V0.3.0 · 实际验证报告
+# WeaveFE V0.5.0 · 智能 CI/CD 实际验收报告
 
-## 1. 基线与环境
+## 基线和环境
+- GitHub coding-man-wang/weavefe 固定提交 2f4221da1b2ccc281ada1a3443b29c21b8d74d8d（115 个基线文件，55 个 V0.3 变更/关键配置 blob SHA 逐个核验；其余来自此前已核验 V0.2 基线）。远程已有 fetch.bind(globalThis) 热修复；补充其回归测试，以及遗漏的根 package.json、tsconfig 配置。
+- Linux、Node.js v24.24.0、pnpm 11.25.0、Git 2.56.1。临时本地 Chromium 158.0.8127.0 实际执行 Playwright；通过环境变量指定独立浏览器二进制，不加入业务依赖。未执行 Windows 本机、GitHub 远程 Actions 或生产部署。
+- V0.4 暂缓；保留所有已实现组件、Agent SDK、架构规则。新增 CI Engine，生成模板的四个本地工具安装包以及初始化器升级为 0.5.0。
 
-- 基于 GitHub `coding-man-wang/weavefe` 提交 `ac401f983013dc40786442908f02838ecbdd70a8`，复核 86 个文件的 Git blob 摘要，继承 V0.2 的 32 项测试。用户的 VS Code、Prettier、ESLint 规则未修改。
-- FE-Agent 源码核对固定提交 `b009898f985f3a6b5764a8ad81d0a12bf36ea85b`，仅实现 Harness inspect 工件的结构化只读适配，不宣称已连接真实 HTTP 后端。
-- Linux、Node.js 24.24.0、pnpm 11.25.0。使用实际 npm tarball、独立生成工程、真实 Node HTTP socket、Vue 组件和 Happy DOM（模拟 DOM）。未执行 Windows 本机验证。
+## 结果
 
-## 2. 实际验收
-
-| 验收项 | 结果 |
+| 验收项 | 实际结果 |
 |---|---|
-| 远程 V0.2 基线冻结安装、类型检查、测试 | 32 项通过 |
-| V0.3 源码锁文件安装 / TypeScript | 通过 |
-| 工具链测试 | 48 项通过（继承 32，新增 16） |
-| Agent Core / Vue / UI npm 打包、CLI / create-weavefe 等 | 5 个包实际打包 |
-| 生成工程安装（首次和冻结锁文件）与 verify | 通过 |
-| 业务后台 / 组件工作台 / Agent 控制台 | Vitest 6 + 2 + 6 = 14 项通过 |
-| 架构、组件检查及 lint/typecheck | 生成工程通过；5 个组件 |
-| 三个独立应用生产构建 | 通过 |
-| 端到端 CLI 命令（含预期失败） | 24 项预期和实际退出码一致 |
-| Vite preview + 真实 HTTP/SSE | 读取生产构建 HTML；启动幂等；读取 12 条事件到待审批；提交准确审批；连续重放到第 20 条终态 |
-| 根 ESLint 配置加载 | 补齐缺失的 typescript-eslint 后 --print-config 成功；未对历史仓库全量重排或宣称根 Lint 通过 |
+| 源码冻结安装、类型检查 | 通过 |
+| 工具链测试 | 56/56（V0.3 49 项含 fetch 热修复 + V0.5 7 项） |
+| 生成项目真实打包和安装、原 verify | 通过；三个应用构建、14 项应用测试 |
+| E2E 命令退出码 | 39/39（含预期违规/失败命令） |
+| 增量运行 | 6/6 任务通过 |
+| 全量运行 | 14/14 任务通过 |
+| Chromium 浏览器 | 2/2 Playwright 真实交互场景通过 |
+| 制品提升 | 本地 test → staging，同一摘要 |
+| 制品回滚 | 两个不同 Git 版本的合成 Git fixture，真实子进程和文件制品验证 |
+| 门禁负例 | 真实失败、任务缺失、日志与制品篡改、源码 HEAD 变更、增量禁止发布均阻断 |
+| GitHub Actions | 模板 YAML 本地语法解析通过，未运行远程 Actions |
 
-## 3. 新增验证证据
+## Benchmark：同一 Git 变更
+基线 SHA：56eee308bd2899f0e6d8b7b607925ac12b98df8c
 
-- SSE 字节切分、中文 UTF-8、CRLF、多行 data、心跳及不完整帧；事件协议版本、类型、归属、顺序、重复、冲突、缺口均明确处理。
-- reducer 纯函数重放，约束审批绑定提案 ID、摘要、仓库 revision。审批 HTTP ACK 不等于批准；未确认时只能重试原决策并复用请求 ID。拒绝审批不可宣告完成，终态不可回退。
-- 断流后从最后成功接受的 cursor 重连、有限退避；旧连接迟到事件不得污染新运行；断流时不能审批；订阅快照与内部状态隔离；启动请求结果未知时用同一 requestId 重试。
-- 生成工程使用真实 HTTP 服务验证 SSE 重放、审批拒绝、取消、验证失败；DOM 验证审批、断线按钮禁用和作用域销毁。
-- FE-Agent inspect 工件按已核对的实际字段进行结构校验；测试使用契约 fixture，并非实际运行的真实用户工件。
-- 回归组件契约漂移、发现候选拒绝、重复目录保护、直接/生成器创建模块、架构错误和不可解析依赖（退出码 1/2）。
+HEAD SHA：63059da9ac12363a8f39192184279d228ee36a4d
 
-## 4. 问题与边界
+生成的独立 sample-admin 工程，真实 Git commit，只给 Admin 订单模块公开入口添加注释。两种计划相同并发 2；全局检查保留不变，全量还运行其他应用及浏览器门禁。实际计时仅执行任务阶段，不含安装、分析和报告生成。
 
-- 真实浏览器环境不可用：Chromium 启动包装器存在但实际浏览器二进制缺失，Playwright 浏览器未安装。已验证真实 Vue DOM 模拟交互、Vite 构建与真实 HTTP/SSE，不宣称完成视觉回归或浏览器 E2E。
-- 演示服务只使用内存日志与固定流程（最多 50 次运行），服务重启丢失运行记录；未调用 LLM，未修改真实 Git 文件、执行真实测试或部署。真实后端转换、身份认证、权限与租户隔离、持久日志和生产恢复待实现。
-- 前端只能验证协议和展示后端事实，不独立验证提案哈希或执行结果。FE-Agent inspect 不自动恢复工作流，工件没有独立来源证明。
-- 生成工程沿用 ESLint 9（Registry 已标 deprecated）；Rollup 对 Zod 部分 PURE 注释给出非阻断警告，构建成功。根目录只补齐原有格式化配置所需依赖，完整代码格式化由研发人员另行执行。
-- 未进行真实 LLM 质量 A/B、性能或效率收益评测，未发 npm、未改 GitHub、未执行远程 Actions。新增第三方依赖需结合企业的供应链管理策略。
-- V0.4 质量引擎、V0.5 变更影响/增量 CI/CD、V1.0 作品集后续研发。
+| 指标 | 全量 | 增量 |
+|---|---:|---:|
+| 执行任务数 | 14 | 6 |
+| 通过任务数 | 14 | 6 |
+| 任务执行阶段耗时 | 41.49s | 14.33s |
+| 构建应用 | 3 | 1 |
+| 浏览器任务 | 有，2 项通过 | Agent Console 未受影响，未选择 |
+| 发布范围 | 完整可提升 | 增量验证通过，不可完整发布 |
 
-## 5. 复现
+实测少执行 8 项任务（57.1%）；本次耗时差 27.16s。仅一次局部变更实验，缓存、机器负载、任务类型不同，不代表所有企业研发提效数值。
 
-源码：`pnpm install --frozen-lockfile` → `pnpm verify`。示例：`pnpm install --frozen-lockfile` → `pnpm verify`，另开三终端分别执行 `pnpm dev`、`pnpm dev:workbench`、`pnpm dev:agent`，或构建后 `pnpm preview:agent`。
+## 影响分析场景（以下仅验证实际 Git 上的计划，不执行每个场景的完整流水线）
+| 场景 | 计划 | 任务数 | 影响工作区 |
+|---|---|---:|---|
+| 共享组件变更 | incremental | 10 | @sample-admin/admin, @sample-admin/ui, @sample-admin/workbench |
+| 根锁文件变更 | full | 14 | @sample-admin/admin, @sample-admin/agent-console, @sample-admin/ui, @sample-admin/workbench |
+| Git 基线不可用 | full | 14 | @sample-admin/admin, @sample-admin/agent-console, @sample-admin/ui, @sample-admin/workbench |
+| 依赖解析不完整 | full | 14 | @sample-admin/admin, @sample-admin/agent-console, @sample-admin/ui, @sample-admin/workbench |
 
-建议体验：正常审批 → 验证失败 → 拒绝 → 断流自动重连 → 等待审批时暂停和手动恢复 → 取消 → 工件导入。
 
-日志：`release/typecheck.log`、`release/unit.log`、`release/e2e.log`、`release/e2e-summary.json`、`release/preview-smoke.log`。本报告及中文文档保存在 docs/；V0.2 历史报告保留。示例 ZIP 去掉 E2E 临时生成的 products/users 空模块以及本机编译缓存，使用安装包及锁文件重新安装即可。
+## 实际问题闭环
+- 测试 fixture 无 lockfile 时新 pnpm 自动创建锁文件，正确造成脏工作区阻断。fixture 增加离线锁定安装并提交锁文件后复测通过。
+- 首次制品复制预建目标目录与禁止覆盖冲突，改为仅创建父目录，再独占复制，补充制品采集失败原因；重新验证制品摘要、提升与回滚。
+- V0.3 浏览器缺失导致无法实际验证 fetch。本次临时获得独立 Chromium，真实 Vite preview + HTTP/SSE + 人工审批及拒绝通过。
+- 模板 CI YAML 由标准 YAML parser 验证语法；远程 GitHub 未推送，无远程执行证据。
+
+## 局限及安全边界
+1. 工作区依赖分析保守、全局 lint / architecture / components 始终执行，类型/测试/构建按工作区选择；不承诺任意项目或任意运行时依赖 100% 覆盖。无法解析的情况全量降级，但静态检查未完整仍阻断。
+2. 真实 Git 提交为权威，拒绝非干净工作区；执行命令必须在可信 runner 和受信 CI 配置下。日志及制品摘要检测一致性，不等价于签名或不可伪造来源证明；不能抵御控制整套工作区、证据及工具的恶意操作者。
+3. CD 仅复制本地完整制品并切换环境 pointer；不接云端环境，无生产发布、无分布式 Runner 和跨进程事务。GitHub staging required reviewers / branch protection 需要管理员配置。浏览器不可用时必要任务失败，不伪造通过。
+4. 根配置和本地 SDK tarball 变更均全量降级。工作区存在构建型依赖需准备制品时保守全量。V0.4 性能/可访问性质量引擎未研发，Agent SDK 未连真实 FE-Agent。
+5. 交付保持用户代码格式配置，不自动推送远程、不发布 npm、不部署生产。用户本机 Windows 待复测。
+
+## 复现
+源代码：pnpm install --frozen-lockfile → pnpm typecheck → pnpm test → 设置 WEAVEFE_E2E_BROWSER=1、WEAVEFE_E2E_INSTALL_BROWSER=1 后 pnpm test:e2e。已有兼容真实 Chromium 的环境可设置 WEAVEFE_CHROMIUM_PATH，避免重复下载。
+业务工程：安装后自行初始化 Git、提交锁文件与安装包、再提交变更。执行 pnpm exec weavefe ci plan --base HEAD^、pnpm exec weavefe ci run --base HEAD^；全量前安装 Chromium，执行 pnpm exec weavefe ci run --full。通过报告路径打开 HTML；使用 --run-id 核验、提升和回滚。完整交付样例和各条日志均保留真实执行值。

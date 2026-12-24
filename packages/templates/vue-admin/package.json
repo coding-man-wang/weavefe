@@ -1,6 +1,6 @@
 {
   "name": "__PROJECT_NAME__",
-  "version": "0.3.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
@@ -22,10 +22,14 @@
     "check:components": "weavefe components check",
     "components": "weavefe components",
     "dev:agent": "pnpm --filter @__PROJECT_NAME__/agent-console dev",
-    "preview:agent": "pnpm --filter @__PROJECT_NAME__/agent-console preview"
+    "preview:agent": "pnpm --filter @__PROJECT_NAME__/agent-console preview",
+    "ci:changes": "weavefe ci changes",
+    "ci:plan": "weavefe ci plan",
+    "ci:run": "weavefe ci run",
+    "ci:gate": "weavefe ci gate"
   },
   "devDependencies": {
-    "@weavefe/cli": "file:./.weavefe-tooling/weavefe-cli-0.3.0.tgz",
+    "@weavefe/cli": "file:./.weavefe-tooling/weavefe-cli-0.5.0.tgz",
     "eslint": "^9.39.1",
     "typescript-eslint": "^8.46.3",
     "eslint-plugin-vue": "^10.5.1",

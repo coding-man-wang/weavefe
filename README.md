@@ -1,6 +1,6 @@
-# WeaveFE · V0.3.0
+# WeaveFE · V0.5.0
 
-面向人类开发者与 编程智能体（Coding Agent）的前端工程工具链。**不绑定 FE-Agent，不要求通过生成器编写代码，不内置大语言模型（LLM）。** V0.3 在工程治理及组件生态基础上增加框架无关 Agent Core、Vue 适配器、Agent UI 和可运行 Agent 控制台；性能治理、智能 CI/CD 与完整作品集属于后续版本。
+面向人类开发者与 编程智能体（Coding Agent）的前端工程工具链。**不绑定 FE-Agent，不要求通过生成器编写代码，不内置大语言模型（LLM）。** V0.3 在工程治理及组件生态基础上增加框架无关 Agent Core、Vue 适配器、Agent UI 和可运行 Agent 控制台；V0.5 增加 Git 变更影响、增量验证、任务调度、发布门禁与可追溯制品；V0.4 性能与质量引擎暂缓。
 
 ## 1. 环境
 
@@ -28,7 +28,7 @@ pnpm install
 pnpm dev
 ```
 
-也可以使用交付 ZIP 内 release/create-weavefe-0.3.0.tgz（在另一个临时 Node 项目本地安装，然后 pnpm exec create-weavefe my-admin）。生成的项目自带 .weavefe-tooling/weavefe-cli-0.3.0.tgz 并将它声明成开发依赖，完全不依赖尚未发布的私有包。日后正式发布才可以使用 pnpm create weavefe my-admin。
+也可以使用交付 ZIP 内 release/create-weavefe-0.5.0.tgz（在另一个临时 Node 项目本地安装，然后 pnpm exec create-weavefe my-admin）。生成的项目自带 .weavefe-tooling/weavefe-cli-0.5.0.tgz 并将它声明成开发依赖，完全不依赖尚未发布的私有包。日后正式发布才可以使用 pnpm create weavefe my-admin。
 
 运行后使用 Vite 输出的本地地址。示例提供真实 Vue 订单列表、关键词和状态联合筛选、空状态；所有数据是模拟数据。五个真实组件来自独立共享 UI 包：PageHeader、MetricCard、StatusBadge、FilterBar、EmptyState。
 
@@ -84,3 +84,19 @@ pnpm verify
 ## Agent 前端 SDK（V0.3）
 
 生成工程执行 `pnpm dev:agent`（Vite 输出的本地地址），通过真实 HTTP/SSE 演示协议体验断线重连、审批、Diff、Trace、取消和失败场景。Core、Vue、UI 三个 SDK 以独立本地 npm tarball 安装；不调用 LLM，不修改真实仓库。可导入 FE-Agent Harness inspect 工件只读展示。直接对接真实后端需要实现新协议与认证/授权桥接，尚未执行真实 FE-Agent API 联调。详见 docs/AGENT_SDK.md、docs/UPGRADE_V0.3.md。
+
+
+## CI/CD 工程交付（V0.5）
+
+在生成工程的干净 Git 提交上（先安装并提交 lockfile 与全部 .weavefe-tooling 安装包）：
+
+```powershell
+pnpm exec weavefe ci changes --base HEAD^
+pnpm exec weavefe ci impact --base HEAD^
+pnpm exec weavefe ci plan --base HEAD^
+pnpm exec weavefe ci run --base HEAD^
+pnpm exec weavefe ci gate --run-id <RUN_ID>
+pnpm exec weavefe ci report --run-id <RUN_ID>
+```
+
+全量发布验证前执行 pnpm --dir apps/agent-console exec playwright install chromium，再执行 pnpm exec weavefe ci run --full。浏览器验证是 Agent 控制台受影响时的必要任务，不可用时失败阻断。第一版不接生产，test / staging 为验证同一制品与回滚指针的本地演示。GitHub Actions PR 使用 merge checkout 增量验证，push / 手动触发全量，手动触发可演示 staging。详见 docs/CI_CD.md、docs/UPGRADE_V0.5.md、docs/TEST_REPORT.md。

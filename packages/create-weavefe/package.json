@@ -1,6 +1,6 @@
 {
   "name": "create-weavefe",
-  "version": "0.3.0",
+  "version": "0.5.0",
   "description": "初始化 WeaveFE Vue 后台管理工作区",
   "type": "module",
   "bin": {

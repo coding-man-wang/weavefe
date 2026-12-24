@@ -1,16 +1,100 @@
-name: Project CI
-on: [push, pull_request]
+name: WeaveFE Project CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: weavefe-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
+    outputs:
+      run_id: ${{ steps.execute.outputs.run_id }}
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
+      EVENT_NAME: ${{ github.event_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm verify
+      - name: Plan verification
+        id: plan
+        shell: bash
+        run: |
+          mkdir -p .weavefe/ci
+          args=(--base "$BASE_SHA")
+          if [ "$EVENT_NAME" != "pull_request" ]; then args+=(--full); fi
+          pnpm exec weavefe ci plan "${args[@]}" > .weavefe/ci/ci-plan.json
+          node -e "const p=require('./.weavefe/ci/ci-plan.json'); console.log('browser='+p.tasks.some(t=>t.kind==='browser'))" >> "$GITHUB_OUTPUT"
+      - name: Install Chromium for required browser checks
+        if: steps.plan.outputs.browser == 'true'
+        run: pnpm --dir apps/agent-console exec playwright install --with-deps chromium
+      - name: Execute and record gate
+        id: execute
+        shell: bash
+        run: |
+          args=(--base "$BASE_SHA" --concurrency 2 --json)
+          if [ "$EVENT_NAME" != "pull_request" ]; then args+=(--full); fi
+          status=0
+          pnpm exec weavefe ci run "${args[@]}" > .weavefe/ci/ci-result.json || status=$?
+          if [ -s .weavefe/ci/ci-result.json ]; then
+            cat .weavefe/ci/ci-result.json
+            node -e "const r=require('./.weavefe/ci/ci-result.json'); console.log('run_id='+r.runId)" >> "$GITHUB_OUTPUT"
+            printf '### WeaveFE verification\n\n```json\n' >> "$GITHUB_STEP_SUMMARY"
+            cat .weavefe/ci/ci-result.json >> "$GITHUB_STEP_SUMMARY"
+            printf '\n```\n' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+      - name: Upload evidence and immutable build files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weavefe-ci-evidence
+          path: .weavefe/ci/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
+  staging-demonstration:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      RUN_ID: ${{ needs.verify.outputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: weavefe-ci-evidence
+          path: .weavefe/ci
+      - name: Verify and promote the same files (local demonstration)
+        shell: bash
+        run: |
+          pnpm exec weavefe ci gate --run-id "$RUN_ID"
+          pnpm exec weavefe ci promote --run-id "$RUN_ID" --environment test
+          pnpm exec weavefe ci promote --run-id "$RUN_ID" --environment staging
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weavefe-staging-demonstration
+          path: .weavefe/ci/environments/
+          include-hidden-files: true
+          retention-days: 14

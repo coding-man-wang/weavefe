@@ -131,3 +131,30 @@ test('SDK：依据 FE-Agent inspect 实际字段校验只读工件',()=>{
   assert.throws(()=>parseHarnessInspection({...data,automatic_workflow_resume:true}))
   assert.throws(()=>parseHarnessInspection({...data,checkpoint_matches_native_record:true}))
 })
+
+test('SDK：浏览器 fetch 调用上下文正确，覆盖启动、SSE、审批和取消',async(t)=>{
+  const calls:string[]=[]
+  // 模拟具有 Window 接收者检查的原生 Web API，Node fetch 本身不会暴露此问题。
+  const browserFetch:typeof fetch=async function(this:typeof globalThis,input,init){
+    if(this!==globalThis)throw new TypeError("Failed to execute 'fetch' on 'Window': Illegal invocation")
+    const url=String(input)
+    calls.push((init?.method??'GET')+' '+url)
+    if(url.endsWith('/runs'))return Response.json({runId:'r1'})
+    if(url.endsWith('/events?after=0'))return new Response('id: 1\ndata: '+JSON.stringify(started)+'\n\n',{headers:{'Content-Type':'text/event-stream'}})
+    return Response.json({accepted:true})
+  }
+  t.mock.method(globalThis,'fetch',browserFetch)
+  const signal=new AbortController().signal
+  // 默认传输和显式注入未绑定的原生 fetch 都必须可用。
+  for(const transport of [new HttpTransport('/api/agent'),new HttpTransport('/api/agent',browserFetch)]){
+    assert.deepEqual(await transport.start({task:'订单筛选',requestId:'req1'},signal),{runId:'r1'})
+    const received:AgentEvent[]=[]
+    for await(const e of await transport.connect('r1',0,signal))received.push(e)
+    assert.deepEqual(received,[started])
+    await transport.decide('r1',{...identity,requestId:'req2',expectedSeq:3,decision:'approve'},signal)
+    await transport.cancel('r1',{requestId:'req3'},signal)
+  }
+  const expected=['POST /api/agent/runs','GET /api/agent/runs/r1/events?after=0','POST /api/agent/runs/r1/decisions','POST /api/agent/runs/r1/cancel']
+  assert.deepEqual(calls,[...expected,...expected])
+})
+
