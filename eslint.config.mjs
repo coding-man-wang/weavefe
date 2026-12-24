@@ -3,13 +3,7 @@ import tseslint from 'typescript-eslint'
 
 export default [
   {
-    ignores: [
-      '**/node_modules/**',
-      '**/dist/**',
-      '**/coverage/**',
-      '**/.weavefe/**',
-      'release/**',
-    ],
+    ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', '**/.weavefe/**', 'release/**'],
   },
   {
     files: ['**/*.{js,mjs,cjs,ts,tsx}'],

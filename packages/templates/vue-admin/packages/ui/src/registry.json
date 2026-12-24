@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "components": [
+    {
+      "id": "page-header",
+      "exportName": "PageHeader",
+      "source": "src/PageHeader.vue",
+      "category": "基础",
+      "description": "展示页面标题与说明，帮助用户理解当前业务页面。",
+      "tags": ["标题", "布局", "说明", "页头"],
+      "scenarios": ["后台页面标题", "页面导航后内容区"],
+      "props": [
+        {"name":"title","type":"string","required":true,"description":"页面标题"},
+        {"name":"description","type":"string","required":false,"description":"补充说明"}
+      ],
+      "events": [],
+      "preview": {"title":"订单管理","description":"查看订单、按状态筛选并快速定位客户记录。"}
+    },
+    {
+      "id": "status-badge",
+      "exportName": "StatusBadge",
+      "source": "src/StatusBadge.vue",
+      "category": "基础",
+      "description": "以文本和颜色共同传递状态，颜色不是唯一信息来源。",
+      "tags": ["状态", "标签", "订单", "反馈"],
+      "scenarios": ["订单状态", "任务进度", "发布结果"],
+      "props": [
+        {"name":"label","type":"string","required":true,"description":"可读状态文本"},
+        {"name":"tone","type":"string","required":false,"description":"色调：success / warning / info / danger，其他值为中性"}
+      ],
+      "events": [],
+      "preview": {"label":"已完成","tone":"success"}
+    },
+    {
+      "id": "metric-card",
+      "exportName": "MetricCard",
+      "source": "src/MetricCard.vue",
+      "category": "基础",
+      "description": "展示单项业务指标，可同时说明指标范围或口径。",
+      "tags": ["统计", "指标", "卡片", "看板"],
+      "scenarios": ["订单总量统计", "金额汇总", "质量指标看板"],
+      "props": [
+        {"name":"label","type":"string","required":true,"description":"指标名称"},
+        {"name":"value","type":"string","required":true,"description":"已格式化的指标数值"},
+        {"name":"note","type":"string","required":false,"description":"口径或补充说明"}
+      ],
+      "events": [],
+      "preview": {"label":"订单总数","value":"128","note":"示例值 · 非线上数据"}
+    },
+    {
+      "id": "filter-bar",
+      "exportName": "FilterBar",
+      "source": "src/FilterBar.vue",
+      "category": "复合",
+      "description": "组合搜索框、选项筛选和重置操作；仅管理输入输出，不承担业务数据请求。",
+      "tags": ["搜索", "筛选", "查询", "重置", "表格"],
+      "scenarios": ["订单列表筛选", "用户搜索", "任务管理查询"],
+      "props": [
+        {"name":"query","type":"string","required":true,"description":"当前搜索关键词"},
+        {"name":"selected","type":"string","required":true,"description":"当前筛选值，空字符串表示全部"},
+        {"name":"options","type":"string[]","required":true,"description":"可选筛选值，非空且不重复"},
+        {"name":"placeholder","type":"string","required":false,"description":"搜索框占位提示"}
+      ],
+      "events": [
+        {"name":"update:query","payload":"string","description":"搜索关键词变化"},
+        {"name":"update:selected","payload":"string","description":"筛选值变化"},
+        {"name":"reset","payload":"none","description":"用户主动重置，两个更新事件先发出"}
+      ],
+      "preview": {"query":"","selected":"","options":["已完成","处理中","待支付"],"placeholder":"订单编号 / 客户"}
+    },
+    {
+      "id": "empty-state",
+      "exportName": "EmptyState",
+      "source": "src/EmptyState.vue",
+      "category": "基础",
+      "description": "为查询无结果或暂无数据提供可读的空状态。",
+      "tags": ["空状态", "无结果", "反馈", "列表"],
+      "scenarios": ["搜索无结果", "空列表", "数据尚未创建"],
+      "props": [
+        {"name":"title","type":"string","required":true,"description":"空状态标题"},
+        {"name":"description","type":"string","required":false,"description":"下一步操作提示"}
+      ],
+      "events": [],
+      "preview": {"title":"没有匹配的订单","description":"尝试修改搜索条件或重置筛选。"}
+    }
+  ]
+}

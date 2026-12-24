@@ -1,6 +1,6 @@
-# WeaveFE · V0.1.0
+# WeaveFE · V0.2.0
 
-面向开发者与 编程智能体（Coding Agent）的前端工程工具链。**不绑定 FE-Agent，不要求通过生成器编写代码，不内置大语言模型（LLM）。*
+面向人类开发者与 编程智能体（Coding Agent）的前端工程工具链。**不绑定 FE-Agent，不要求通过生成器编写代码，不内置大语言模型（LLM）。** V0.2 在工程治理基础上增加组件契约、组件注册中心（Registry）、交互工作台与真实业务复用；智能体前端 SDK、性能治理、智能 CI/CD 与完整作品集属于后续版本。
 
 ## 1. 环境
 
@@ -28,9 +28,9 @@ pnpm install
 pnpm dev
 ```
 
-也可以使用交付 ZIP 内 release/create-weavefe-0.1.0.tgz（在另一个临时 Node 项目本地安装，然后 pnpm exec create-weavefe my-admin）。生成的项目自带 .weavefe-tooling/weavefe-cli-0.1.0.tgz 并将它声明成开发依赖，完全不依赖尚未发布的私有包。日后正式发布才可以使用 pnpm create weavefe my-admin。
+也可以使用交付 ZIP 内 release/create-weavefe-0.2.0.tgz（在另一个临时 Node 项目本地安装，然后 pnpm exec create-weavefe my-admin）。生成的项目自带 .weavefe-tooling/weavefe-cli-0.2.0.tgz 并将它声明成开发依赖，完全不依赖尚未发布的私有包。日后正式发布才可以使用 pnpm create weavefe my-admin。
 
-运行后使用 Vite 输出的本地地址。示例提供真实 Vue 订单列表、关键词和状态联合筛选、空状态；所有数据是模拟数据。共享 PageHeader 来自独立工作区（Workspace）包。
+运行后使用 Vite 输出的本地地址。示例提供真实 Vue 订单列表、关键词和状态联合筛选、空状态；所有数据是模拟数据。五个真实组件来自独立共享 UI 包：PageHeader、MetricCard、StatusBadge、FilterBar、EmptyState。
 
 ## 4. 在生成的业务工程根目录
 
@@ -38,6 +38,10 @@ pnpm dev
 pnpm doctor
 pnpm context
 pnpm check:arch
+pnpm check:components
+pnpm components search "订单 筛选" --json
+pnpm components inspect filter-bar --json
+pnpm dev:workbench
 pnpm exec weavefe generate feature users --app admin --dry-run --json
 pnpm exec weavefe generate feature users --app admin
 pnpm verify
@@ -52,8 +56,23 @@ pnpm verify
 - packages/contracts: 配置结构（Schema）、数据契约、安全路径与工程根识别。
 - packages/project-indexer: 工作区、模块、文件抽象语法树（AST）和导入依赖。
 - packages/policy-engine: 独立消费索引和规则的确定性检查。
+- packages/component-registry: 组件契约、Vue API 提取、公开入口校验和确定性检索。
+- 模板 apps/workbench: 真实组件可交互预览、属性控制、事件记录和组合示例。
 - tests: 工具链测试；scripts/e2e.mjs: 真实生成工程验收。
 - docs/ARCHITECTURE.md：总设计、决策和范围；docs/ROADMAP.md：后续路线；docs/TEST_REPORT.md：实际报告。
 
+## 6. 组件工作台与 Agent 发现
 
+生成项目执行 pnpm dev:workbench（另一个终端可运行 pnpm dev）。工作台从同一共享包读清单与真实组件，支持按名称/标签/场景筛选、属性编辑、事件查看和组合示例。CLI 通过源码核验组件契约，失败时不返回发现候选。详情见 docs/COMPONENT_SYSTEM.md。V0.1 旧项目原有命令仍可用，首次显式使用组件能力需要手动添加工程配置与清单；不要覆盖现有业务代码。
 
+## 7. CI 与存量项目
+
+工具链 CI 独立执行类型检查、测试、真实工程端到端测试（E2E）。生成项目 CI 执行 锁定依赖安装与完整工程验证。使用脚手架后需提交生成的 pnpm-lock.yaml（首次安装产生）和 .weavefe-tooling/ 中工具压缩安装包（tarball）。现有企业工程可以在符合受支持目录和别名约定时手动增加 engineering/*.json、项目级 CLI 依赖及 CI 命令；不需要重建。完整存量项目迁移、基线治理及自定义依赖解析器（resolver）插件留待后续。
+
+## 8. 边界
+
+静态分析支持约定的工作区源码目录（src）、@/ 路径别名、相对路径、已声明包的公开入口、TS/JS/Vue SFC 脚本中的静态 import/export/require 和字面量动态 import。不是通用打包工具的依赖解析器（bundler resolver）：任意 Vite 插件、计算动态 import、import.meta.glob、外部 SFC 脚本、样式依赖、宏生成依赖和运行时网络关系不在 V0.1 完整识别范围。未解析的受检代码依赖会产生检查不完整（incomplete）的结果，不能宣称全部通过。架构规则是工程约束，不是安全沙箱；需结合 CI 保护和人工评审。智能体适配指令（AGENTS.md 等）已生成，但没有用真实外部 Agent 执行质量 A/B 实验；不宣称 Agent 效率提升。npm 名称/命名空间未注册，包未发布。
+
+## 9. 中文化约定
+
+面向研发人员的说明、Agent 指令、模块说明、源码注释、CLI 自有提示、规则诊断消息和测试名称以简体中文为主。英文技术术语可保留中文解释；命令名、包名、文件路径、代码标识符、JSON 字段、规则编号、状态枚举和退出码保持英文原样，以保障自动化集成。依赖工具生成的原生帮助信息及错误、真实日志、MIT 许可证原文保持原样。

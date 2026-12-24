@@ -1,0 +1,7 @@
+{
+  "name": "@weavefe/component-registry",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "组件契约、发现和静态验证"
+}

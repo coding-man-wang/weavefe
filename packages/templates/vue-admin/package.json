@@ -1,6 +1,6 @@
 {
   "name": "__PROJECT_NAME__",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
@@ -11,16 +11,19 @@
     "dev": "pnpm --filter @__PROJECT_NAME__/admin dev",
     "build": "pnpm -r --if-present build",
     "typecheck": "pnpm -r --if-present typecheck",
-    "test": "pnpm --filter @__PROJECT_NAME__/admin test",
+    "test": "pnpm -r --if-present test",
     "lint": "eslint apps packages",
     "check:arch": "weavefe check architecture",
     "context": "weavefe context build",
     "doctor": "weavefe doctor",
     "generate": "weavefe generate",
-    "verify": "pnpm lint && pnpm typecheck && pnpm check:arch && pnpm test && pnpm build"
+    "verify": "pnpm lint && pnpm typecheck && pnpm check:arch && pnpm check:components && pnpm test && pnpm build",
+    "dev:workbench": "pnpm --filter @__PROJECT_NAME__/workbench dev",
+    "check:components": "weavefe components check",
+    "components": "weavefe components"
   },
   "devDependencies": {
-    "@weavefe/cli": "file:./.weavefe-tooling/weavefe-cli-0.1.0.tgz",
+    "@weavefe/cli": "file:./.weavefe-tooling/weavefe-cli-0.2.0.tgz",
     "eslint": "^9.39.1",
     "typescript-eslint": "^8.46.3",
     "eslint-plugin-vue": "^10.5.1",

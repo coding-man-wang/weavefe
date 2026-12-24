@@ -1,7 +1,20 @@
 {
   "id": "vue-admin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "framework": "vue3",
-  "variables": { "projectName": { "type": "string", "required": true } },
-  "features": ["monorepo", "shared-ui", "project-index", "architecture-policy", "ci"]
+  "variables": {
+    "projectName": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "features": [
+    "monorepo",
+    "shared-ui",
+    "project-index",
+    "architecture-policy",
+    "ci",
+    "component-registry",
+    "component-workbench"
+  ]
 }

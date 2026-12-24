@@ -7,3 +7,7 @@
 - 可以直接创建文件，也可以执行 pnpm exec weavefe generate feature <name> --app admin；不强制使用生成器，不得覆盖已有模块。
 - 使用 pnpm check:arch、pnpm lint、pnpm typecheck、pnpm test、pnpm build 验证修改。分析不完整时如实报告；不得绕过检查，也不得放宽规则以使修改通过。
 - 未经明确评审，不得修改 engineering/policy.json 或 CI 检查规则。
+
+- 新增 UI 之前先执行 pnpm components search "<关键词>" --json 与 pnpm components inspect <id> --json，并检查真实源码。
+- 共享组件新增或 API 变更需同步 packages/ui/src/index.ts 和 registry.json；工程配置为 engineering/components.json。执行 pnpm check:components；检查不完整不可视作可复用证明。
+- FilterBar 负责输入输出，业务状态与请求由业务模块管理。工作台预览不是测试或上线证明。

@@ -72,6 +72,7 @@ export function evaluatePolicy(index: ProjectIndex, config: PolicyConfig): Polic
       adj.set(e.from, a)
     }
   const color = new Map<string, number>()
+
   for (const start of [...files.keys()].sort()) {
     if (color.has(start)) continue
     const stack: { node: string; next: number }[] = [{ node: start, next: 0 }]

@@ -16,7 +16,7 @@ program
   .option('--dry-run', '仅预览，不写入文件')
   .option('--json', '以 JSON 格式输出')
   .action((name: string, opts: { template: string; dryRun?: boolean; json?: boolean }) => {
-    if (opts.template !== 'vue-admin') throw Error('V0.1 仅支持 vue-admin 模板')
+    if (opts.template !== 'vue-admin') throw Error('当前仅支持 vue-admin 模板')
     const parent = fs.realpathSync(process.cwd())
     const template = path.join(path.dirname(fileURLToPath(import.meta.url)), 'template')
     const plan = planTemplate(template, parent, name)
@@ -30,12 +30,10 @@ program
           result.operations.length +
           ' 个文件）',
       )
-
       if (!opts.dryRun) console.log('下一步：cd ' + name + ' && pnpm install && pnpm dev')
     }
     if (result.conflict) process.exitCode = 1
   })
-
 try {
   program.parse()
 } catch (e) {

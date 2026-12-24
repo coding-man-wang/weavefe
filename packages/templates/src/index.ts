@@ -6,25 +6,20 @@ export interface PlanEntry {
   path: string
   content: Buffer
 }
-
 export interface GenerationPlan {
   operation: 'create_project' | 'create_feature'
   target: string
   entries: PlanEntry[]
   template?: { id: string; version: string }
 }
-
 const binary = (p: string) => p.endsWith('.tgz')
-
 export function planTemplate(template: string, parent: string, name: string): GenerationPlan {
   validName(name)
-
   const metadata = JSON.parse(fs.readFileSync(safePath(template, '_template.json'), 'utf8')) as {
     id?: string
     version?: string
     variables?: { projectName?: { type?: string; required?: boolean } }
   }
-
   if (
     metadata.id !== 'vue-admin' ||
     typeof metadata.version !== 'string' ||
@@ -33,7 +28,6 @@ export function planTemplate(template: string, parent: string, name: string): Ge
   )
     throw Error('模板清单无效')
   const entries: PlanEntry[] = []
-
   function walk(dir: string) {
     for (const d of fs
       .readdirSync(dir, { withFileTypes: true })
@@ -45,9 +39,8 @@ export function planTemplate(template: string, parent: string, name: string): Ge
         const rel = slash(path.relative(template, p))
         if (rel === '_template.json') continue
         const b = fs.readFileSync(p)
-
         entries.push({
-          path: rel,
+          path: rel === '_gitignore' ? '.gitignore' : rel,
           content: binary(rel)
             ? b
             : Buffer.from(b.toString('utf8').replaceAll('__PROJECT_NAME__', name)),
@@ -55,7 +48,6 @@ export function planTemplate(template: string, parent: string, name: string): Ge
       }
     }
   }
-
   walk(template)
   if (
     !entries.some((e) => e.path === 'package.json') ||
@@ -69,7 +61,6 @@ export function planTemplate(template: string, parent: string, name: string): Ge
     template: { id: metadata.id, version: metadata.version },
   }
 }
-
 export function planFeature(
   root: string,
   appPath: string,
@@ -86,10 +77,7 @@ export function planFeature(
     operation: 'create_feature',
     target: safePath(parent, name),
     entries: [
-      {
-        path: entry,
-        content: Buffer.from('// 业务模块公开 API：在此导出对外能力。\nexport {}\n'),
-      },
+      { path: entry, content: Buffer.from('// 业务模块公开 API：在此导出对外能力。\nexport {}\n') },
       {
         path: 'README.md',
         content: Buffer.from('# ' + name + '\n\n扩展本模块前，请描述业务职责与约束。\n'),
@@ -97,7 +85,6 @@ export function planFeature(
     ],
   }
 }
-
 export function describePlan(plan: GenerationPlan) {
   return {
     operation: plan.operation,
@@ -107,13 +94,11 @@ export function describePlan(plan: GenerationPlan) {
     conflict: fs.existsSync(plan.target),
   }
 }
-
 export function executePlan(plan: GenerationPlan) {
   // 独占创建目录，避免覆盖已有项目或模块。
   // 只回滚本次操作创建的文件和目录。
   const dirs: string[] = []
   const written: string[] = []
-
   function mkdir(p: string) {
     if (fs.existsSync(p)) {
       if (!fs.statSync(p).isDirectory()) throw Error('目标不是目录：' + p)
@@ -123,7 +108,6 @@ export function executePlan(plan: GenerationPlan) {
     fs.mkdirSync(p)
     dirs.push(p)
   }
-
   fs.mkdirSync(plan.target)
   dirs.push(plan.target)
   try {
@@ -144,10 +128,5 @@ export function executePlan(plan: GenerationPlan) {
       } catch {}
     throw error
   }
-  return {
-    status: 'created',
-    ...describePlan(plan),
-    conflict: false,
-    createdCount: written.length,
-  }
+  return { status: 'created', ...describePlan(plan), conflict: false, createdCount: written.length }
 }

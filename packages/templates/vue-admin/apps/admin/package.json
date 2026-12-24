@@ -1,6 +1,6 @@
 {
   "name": "@__PROJECT_NAME__/admin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,6 +19,7 @@
     "vue-tsc": "^3.1.2",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4",
-    "@types/node": "^22.15.0"
+    "@types/node": "^22.15.0",
+    "happy-dom": "^20.0.0"
   }
 }
