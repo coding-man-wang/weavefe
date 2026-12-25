@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const source=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'weavefe-e2e-'))
 const runner=path.join(tmp,'runner');fs.mkdirSync(runner)
-fs.writeFileSync(path.join(runner,'package.json'),JSON.stringify({name:'weavefe-e2e-runner',private:true,packageManager:'pnpm@11.25.0',dependencies:{'create-weavefe':'file:'+path.join(source,'release/create-weavefe-0.5.0.tgz').replaceAll('\\','/')}}))
+fs.writeFileSync(path.join(runner,'package.json'),JSON.stringify({name:'weavefe-e2e-runner',private:true,packageManager:'pnpm@11.25.0',dependencies:{'create-weavefe':'file:'+path.join(source,'release/create-weavefe-0.7.0.tgz').replaceAll('\\','/')}}))
 const steps=[]
 function run(cwd,args,expected=0,{json=false}={}){
  const result=spawnSync('pnpm',args,{cwd,encoding:'utf8',shell:process.platform==='win32',timeout:240000,maxBuffer:8*1024*1024})
@@ -25,10 +25,12 @@ try{
  run(runner,['exec','create-weavefe','sample-admin']);const app=path.join(runner,'sample-admin')
  assert(fs.readFileSync(path.join(app,'.gitignore'),'utf8').includes('node_modules/'))
  assert(!fs.existsSync(path.join(app,'_gitignore')))
- for(const p of ['agent-core','agent-vue','agent-ui'])assert(fs.existsSync(path.join(app,'.weavefe-tooling/weavefe-'+p+'-0.5.0.tgz')))
+ for(const p of ['agent-core','agent-vue','agent-ui'])assert(fs.existsSync(path.join(app,'.weavefe-tooling/weavefe-'+p+'-0.7.0.tgz')))
  run(runner,['exec','create-weavefe','sample-admin'],1)
  run(app,['install','--no-frozen-lockfile'])
  run(app,['install','--frozen-lockfile'])
+ // 增量计划也可能包含质量检查，需在首次 CI 执行前安装浏览器。
+ if(process.env.WEAVEFE_E2E_INSTALL_BROWSER==='1'&&!process.env.WEAVEFE_CHROMIUM_PATH)run(app,['--dir','apps/agent-console','exec','playwright','install','--with-deps','chromium'])
  run(app,['verify'])
  const idx=run(app,['exec','weavefe','context','build','--json'],0,{json:true});assert(idx.modules.some(m=>m.name==='orders'));assert(fs.existsSync(path.join(app,'.weavefe/index.json')))
  run(app,['exec','weavefe','doctor','--json'],0,{json:true})
@@ -81,7 +83,6 @@ try{
  assert.equal(fullPlan.impact.strategy,'full');assert(fullPlan.tasks.some(t=>t.kind==='browser'))
  let full=null, staging=null
  if(process.env.WEAVEFE_E2E_BROWSER==='1'){
-   if(process.env.WEAVEFE_E2E_INSTALL_BROWSER==='1'&&!process.env.WEAVEFE_CHROMIUM_PATH)run(app,['--dir','apps/agent-console','exec','playwright','install','--with-deps','chromium'])
    full=run(app,[...query,'run','--base',baseline,'--full','--concurrency','2','--json'],0,{json:true})
    assert.equal(full.status,'passed');assert.equal(full.headSha,head)
    run(app,[...query,'gate','--run-id',full.runId,'--json'],0,{json:true})
@@ -97,6 +98,14 @@ try{
    run(app,[...query,'gate','--run-id',full.runId],1)
    fs.writeFileSync(target,original)
    run(app,[...query,'gate','--run-id',full.runId],0)
+   const execution=JSON.parse(fs.readFileSync(path.join(app,'.weavefe/ci/runs',full.runId,'execution.json'),'utf8'))
+   const receipt=execution.results.find(x=>x.id.startsWith('quality:')).quality
+   const qualityReport=path.join(app,'.weavefe/ci/runs',full.runId,receipt.directory,'report.html')
+   const originalQuality=fs.readFileSync(qualityReport);fs.appendFileSync(qualityReport,'tampered')
+   run(app,[...query,'gate','--run-id',full.runId],1)
+   fs.writeFileSync(qualityReport,originalQuality)
+   run(app,[...query,'gate','--run-id',full.runId],0)
+
  } else console.log('V0.5 全量浏览器验证未执行；设置 WEAVEFE_E2E_BROWSER=1 启用，不计入通过数')
  const scenarios=[]
  const planCase=(name,baseRef,expected,apps)=>{const p=run(app,[...query,'plan','--base',baseRef,'--json'],0,{json:true});assert.equal(p.impact.strategy,expected);if(apps)assert.deepEqual(p.impact.affectedWorkspaces,apps);scenarios.push({name,headSha:p.headSha,baseSha:p.baseSha,strategy:p.impact.strategy,affected:p.impact.affectedWorkspaces,reasons:p.impact.reasons,plannedTasks:p.tasks.length})}

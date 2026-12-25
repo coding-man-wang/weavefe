@@ -1,4 +1,5 @@
 import { Command } from 'commander'
+import { registerQuality } from './quality.js'
 import { registerCi } from './ci.js'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -85,4 +86,5 @@ components.command('inspect <id>').description('查看指定组件契约及公�
   })
 })
 registerCi(cli,root)
+registerQuality(cli,root)
 cli.parseAsync().catch(e=>{console.error(e instanceof Error?e.message:String(e));process.exitCode=1})

@@ -1,6 +1,6 @@
-# WeaveFE · V0.5.0
+# WeaveFE · V0.7.0
 
-面向人类开发者与 编程智能体（Coding Agent）的前端工程工具链。**不绑定 FE-Agent，不要求通过生成器编写代码，不内置大语言模型（LLM）。** V0.3 在工程治理及组件生态基础上增加框架无关 Agent Core、Vue 适配器、Agent UI 和可运行 Agent 控制台；V0.5 增加 Git 变更影响、增量验证、任务调度、发布门禁与可追溯制品；V0.4 性能与质量引擎暂缓。
+面向人类开发者与 编程智能体（Coding Agent）的前端工程工具链。**不绑定 FE-Agent，不要求通过生成器编写代码，不内置大语言模型（LLM）。** V0.3 在工程治理及组件生态基础上增加框架无关 Agent Core、Vue 适配器、Agent UI 和可运行 Agent 控制台；V0.5 增加 Git 变更影响、增量验证、任务调度、发布门禁与可追溯制品；V0.7（原 V0.4）增加浏览器质量引擎、证据化规则分析与质量门禁；V0.6.1 提供外部 Agent Benchmark。
 
 ## 1. 环境
 
@@ -28,7 +28,7 @@ pnpm install
 pnpm dev
 ```
 
-也可以使用交付 ZIP 内 release/create-weavefe-0.5.0.tgz（在另一个临时 Node 项目本地安装，然后 pnpm exec create-weavefe my-admin）。生成的项目自带 .weavefe-tooling/weavefe-cli-0.5.0.tgz 并将它声明成开发依赖，完全不依赖尚未发布的私有包。日后正式发布才可以使用 pnpm create weavefe my-admin。
+也可以使用交付 ZIP 内 release/create-weavefe-0.7.0.tgz（在另一个临时 Node 项目本地安装，然后 pnpm exec create-weavefe my-admin）。生成的项目自带 .weavefe-tooling/weavefe-cli-0.7.0.tgz 并将它声明成开发依赖，完全不依赖尚未发布的私有包。日后正式发布才可以使用 pnpm create weavefe my-admin。
 
 运行后使用 Vite 输出的本地地址。示例提供真实 Vue 订单列表、关键词和状态联合筛选、空状态；所有数据是模拟数据。五个真实组件来自独立共享 UI 包：PageHeader、MetricCard、StatusBadge、FilterBar、EmptyState。
 
@@ -100,3 +100,7 @@ pnpm exec weavefe ci report --run-id <RUN_ID>
 ```
 
 全量发布验证前执行 pnpm --dir apps/agent-console exec playwright install chromium，再执行 pnpm exec weavefe ci run --full。浏览器验证是 Agent 控制台受影响时的必要任务，不可用时失败阻断。第一版不接生产，test / staging 为验证同一制品与回滚指针的本地演示。GitHub Actions PR 使用 merge checkout 增量验证，push / 手动触发全量，手动触发可演示 staging。详见 docs/CI_CD.md、docs/UPGRADE_V0.5.md、docs/TEST_REPORT.md。
+
+## 质量引擎（V0.7）
+
+构建后执行 pnpm exec weavefe quality run --app admin；支持本地浏览器采集、Vite 资源分析、axe 自动检查、报告和 CI 门禁。先安装 Chromium。详见 [质量引擎](docs/QUALITY_ENGINE.md) 与 [升级指南](docs/UPGRADE_V0.7.md)。

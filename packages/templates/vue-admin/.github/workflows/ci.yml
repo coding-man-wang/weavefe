@@ -35,7 +35,7 @@ jobs:
           args=(--base "$BASE_SHA")
           if [ "$EVENT_NAME" != "pull_request" ]; then args+=(--full); fi
           pnpm exec weavefe ci plan "${args[@]}" > .weavefe/ci/ci-plan.json
-          node -e "const p=require('./.weavefe/ci/ci-plan.json'); console.log('browser='+p.tasks.some(t=>t.kind==='browser'))" >> "$GITHUB_OUTPUT"
+          node -e "const p=require('./.weavefe/ci/ci-plan.json'); console.log('browser='+p.tasks.some(t=>t.kind==='browser'||t.kind==='quality'))" >> "$GITHUB_OUTPUT"
       - name: Install Chromium for required browser checks
         if: steps.plan.outputs.browser == 'true'
         run: pnpm --dir apps/agent-console exec playwright install --with-deps chromium

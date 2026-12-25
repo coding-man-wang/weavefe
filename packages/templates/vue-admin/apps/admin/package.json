@@ -1,13 +1,14 @@
 {
   "name": "@__PROJECT_NAME__/admin",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "typecheck": "vue-tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:quality": "weavefe quality run --app admin"
   },
   "dependencies": {
     "vue": "^3.5.24",

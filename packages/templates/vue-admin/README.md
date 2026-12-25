@@ -9,7 +9,7 @@ WeaveFE Vue 后台管理工程模板。示例使用本地模拟订单数据，�
 3. 执行 `pnpm verify`，依次完成代码规范、类型、架构、组件契约、单元测试和构建检查。
 4. 执行 `pnpm context`，生成可重新构建的源码索引。
 5. 使用 `pnpm exec weavefe generate feature users --app admin --dry-run --json` 预览新模块，或根据 AGENTS.md 的约定直接创建源码。
-6. 启用持续集成（CI）之前，请提交首次安装生成的 pnpm-lock.yaml 与 .weavefe-tooling/weavefe-cli-0.5.0.tgz（本地构建的 npm 安装包，尚未发布到仓库）。
+6. 启用持续集成（CI）之前，请提交首次安装生成的 pnpm-lock.yaml 与 .weavefe-tooling/weavefe-cli-0.7.0.tgz（本地构建的 npm 安装包，尚未发布到仓库）。
 
 不要直接编辑生成的 .weavefe/index.json。模块会自动发现，使用模块生成器是可选的。
 
@@ -39,3 +39,7 @@ WeaveFE Vue 后台管理工程模板。示例使用本地模拟订单数据，�
 - 首次需全量验证时执行 pnpm --dir apps/agent-console exec playwright install chromium，Linux CI 使用 --with-deps；然后 pnpm exec weavefe ci run --full。未安装浏览器时，必要浏览器任务失败阻断。
 - 完整制品可以执行 pnpm exec weavefe ci promote --run-id <RUN_ID> --environment test，再提升 staging；只操作 .weavefe/ci/environments/，不会部署真实服务器。
 - .github/workflows/ci.yml 默认 PR 增量、push / 手动触发全量；staging 环境需要仓库管理员自行配置审批。报告和制品由 CI 上传。分支保护需自行配置。
+
+## 前端质量工作台（V0.7）
+
+先执行 pnpm --dir apps/agent-console exec playwright install chromium 和 pnpm --dir apps/admin build，再运行 pnpm quality。打开命令输出的 report.html 查看真实实验室指标与质量检查。配置位于 engineering/quality.json，CI 的 qualityWorkspaces 可选接入。缺少测量证据会阻断。

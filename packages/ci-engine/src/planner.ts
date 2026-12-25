@@ -8,7 +8,7 @@ import { safePath, sha256, slash, type ProjectIndex, type WorkspaceUnit } from '
 
 export const digest = (value: unknown) => sha256(JSON.stringify(value))
 export type Change = { status: string; path: string; oldPath?: string }
-export type TaskKind = 'lint' | 'architecture' | 'components' | 'typecheck' | 'test' | 'build' | 'browser'
+export type TaskKind = 'lint' | 'architecture' | 'components' | 'typecheck' | 'test' | 'build' | 'browser' | 'quality'
 export interface Task { id: string; kind: TaskKind; workspace: string | null; cwd: string; script: string; dependsOn: string[] }
 export interface Impact {
   strategy: 'incremental' | 'full'
@@ -139,7 +139,7 @@ export function analyzeImpact(head: ProjectIndex, base: ProjectIndex | null, cha
   return { strategy, reasons: sort(reasons), changedFiles, affectedFiles: sort(files), affectedModules: sort(indexes.flatMap(i=>i.modules.filter(m=>[...files].some(f=>f.startsWith(m.path+'/'))).map(m=>m.id))), changedWorkspaces: directChanged, affectedWorkspaces: sort(selected), unaffectedWorkspaces: sort(head.units.filter(u=>!selected.includes(u.name)).map(u=>u.name)), edges }
 }
 
-const ciSchema = z.object({schemaVersion:z.literal(1),browserWorkspaces:z.array(z.string()).default([])}).strict()
+const ciSchema = z.object({schemaVersion:z.literal(1),browserWorkspaces:z.array(z.string()).default([]),qualityWorkspaces:z.array(z.string()).default([])}).strict()
 function scripts(root: string, cwd: string): Record<string,string> {
   const m = JSON.parse(fs.readFileSync(safePath(root, cwd === '.' ? 'package.json' : cwd + '/package.json'), 'utf8'))
   return z.record(z.string(), z.string()).parse(m.scripts ?? {})
@@ -157,7 +157,7 @@ export function validateDag(tasks: Task[]) {
 }
 export function createTasks(root: string, units: WorkspaceUnit[], impact: Impact, currentEdges = impact.edges): Task[] {
   const ciPath = safePath(root,'engineering/ci.json')
-  const config: {schemaVersion:number;browserWorkspaces:string[]} = fs.existsSync(ciPath) ? ciSchema.parse(JSON.parse(fs.readFileSync(ciPath,'utf8'))) : {schemaVersion:1,browserWorkspaces:[]}
+  const config: {schemaVersion:number;browserWorkspaces:string[];qualityWorkspaces:string[]} = fs.existsSync(ciPath) ? ciSchema.parse(JSON.parse(fs.readFileSync(ciPath,'utf8'))) : {schemaVersion:1,browserWorkspaces:[],qualityWorkspaces:[]}
   const tasks: Task[] = []
   const rootScripts = scripts(root,'.')
   const global = [['lint','lint'],['architecture','check:arch'],['components','check:components']] as const
@@ -165,7 +165,7 @@ export function createTasks(root: string, units: WorkspaceUnit[], impact: Impact
     if (!rootScripts[script]) throw new Error('缺少必要全局验证命令：'+script)
     tasks.push({id:kind,kind,workspace:null,cwd:'.',script,dependsOn:[]})
   }
-  for (const name of config.browserWorkspaces) if (!units.some(u=>u.name===name&&u.kind==='app')) throw new Error('浏览器验证应用不存在：'+name)
+  for (const name of [...config.browserWorkspaces,...config.qualityWorkspaces]) if (!units.some(u=>u.name===name&&u.kind==='app')) throw new Error('浏览器验证应用不存在：'+name)
   const selected=units.filter(u=>impact.affectedWorkspaces.includes(u.name))
   // 支持标准安全工作区路径；不会从报告执行任意命令。
   for (const u of selected) {
@@ -179,6 +179,7 @@ export function createTasks(root: string, units: WorkspaceUnit[], impact: Impact
     add('test','test',u.kind==='app')
     add('build','build',u.kind==='app')
     if (config.browserWorkspaces.includes(u.name)||ss['test:browser']) add('browser','test:browser',true)
+    if (config.qualityWorkspaces.includes(u.name)) add('quality','test:quality',true)
   }
   // 如果依赖的包有构建脚本而当前未受影响，也必须构建它以确保干净 Runner 上具备产物。
   // 模板 UI 以源码分发，无 build；对于有构建产物的共享依赖保守纳入完整验证。
@@ -188,10 +189,13 @@ export function createTasks(root: string, units: WorkspaceUnit[], impact: Impact
   for(const t of tasks.filter(t=>t.workspace!==null)){
     const name=t.workspace!
     if(t.kind==='build') for(const k of ['typecheck','test']) if(ids.has(k+':'+name))t.dependsOn.push(k+':'+name)
-    if(t.kind==='browser') {if(!ids.has('build:'+name))throw new Error('浏览器任务缺少构建');t.dependsOn.push('build:'+name)}
+    if(t.kind==='browser'||t.kind==='quality') {if(!ids.has('build:'+name))throw new Error('浏览器任务缺少构建');t.dependsOn.push('build:'+name)}
     for(const edge of currentEdges.filter(e=>e.from===name)) if(ids.has('build:'+edge.to)) t.dependsOn.push('build:'+edge.to)
     t.dependsOn=sort(t.dependsOn)
   }
+  // 质量采样在其他任务完成后串行执行，减少 Runner 内部资源争用。
+  const qualityTasks=tasks.filter(t=>t.kind==='quality')
+  for(const [i,t] of qualityTasks.entries()) t.dependsOn=sort([...new Set([...t.dependsOn,...tasks.filter(x=>x.kind!=='quality').map(x=>x.id),...qualityTasks.slice(0,i).map(x=>x.id)])])
   validateDag(tasks)
   return tasks
 }

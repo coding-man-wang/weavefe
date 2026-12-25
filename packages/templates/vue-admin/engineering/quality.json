@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "workspaces": {
+    "@__PROJECT_NAME__/admin": {
+      "route": "/",
+      "samples": 3,
+      "settleMs": 800,
+      "budgets": {
+        "initialJsGzipKb": 200,
+        "maxRuntimeErrors": 0,
+        "maxNetworkErrors": 0,
+        "lcpMs": 2500,
+        "cls": 0.1
+      },
+      "regression": {}
+    }
+  }
+}

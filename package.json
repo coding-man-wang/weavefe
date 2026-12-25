@@ -1,6 +1,6 @@
 {
   "name": "weavefe-workspace",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
@@ -10,9 +10,10 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "pnpm build && node --import tsx --test tests/engineering.test.ts tests/agent-sdk.test.ts tests/ci-engine.test.ts",
+    "test": "pnpm build && node --import tsx --test tests/engineering.test.ts tests/agent-sdk.test.ts tests/ci-engine.test.ts tests/quality-engine.test.ts",
     "test:e2e": "node scripts/e2e.mjs",
-    "verify": "pnpm typecheck && pnpm test && pnpm test:e2e"
+    "verify": "pnpm typecheck && pnpm test && pnpm test:e2e",
+    "test:quality-demo": "node scripts/quality-demo.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
@@ -26,7 +27,9 @@
     "typescript": "^5.9.3",
     "yaml": "^2.8.1",
     "zod": "^4.1.12",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.77.0",
+    "playwright": "1.56.1",
+    "axe-core": "4.11.1"
   },
   "dependencies": {
     "@stylistic/eslint-plugin": "^6.1.0"
