@@ -1,6 +1,6 @@
 {
   "name": "@__PROJECT_NAME__/agent-console",
-  "version": "0.7.0",
+  "version": "0.8.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,9 +13,9 @@
   },
   "dependencies": {
     "vue": "^3.5.24",
-    "@weavefe/agent-core": "file:../../.weavefe-tooling/weavefe-agent-core-0.7.0.tgz",
-    "@weavefe/agent-vue": "file:../../.weavefe-tooling/weavefe-agent-vue-0.7.0.tgz",
-    "@weavefe/agent-ui": "file:../../.weavefe-tooling/weavefe-agent-ui-0.7.0.tgz"
+    "@weavefe/agent-core": "file:../../.weavefe-tooling/weavefe-agent-core-0.8.3.tgz",
+    "@weavefe/agent-vue": "file:../../.weavefe-tooling/weavefe-agent-vue-0.8.3.tgz",
+    "@weavefe/agent-ui": "file:../../.weavefe-tooling/weavefe-agent-ui-0.8.3.tgz"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.1",

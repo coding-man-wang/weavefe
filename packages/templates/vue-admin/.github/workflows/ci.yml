@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       run_id: ${{ steps.execute.outputs.run_id }}
     env:
@@ -67,7 +67,7 @@ jobs:
   staging-demonstration:
     if: github.event_name == 'workflow_dispatch'
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: staging
     env:
       RUN_ID: ${{ needs.verify.outputs.run_id }}

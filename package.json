@@ -1,6 +1,6 @@
 {
   "name": "weavefe-workspace",
-  "version": "0.7.0",
+  "version": "0.8.3",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.25.0",
@@ -10,10 +10,13 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "pnpm build && node --import tsx --test tests/engineering.test.ts tests/agent-sdk.test.ts tests/ci-engine.test.ts tests/quality-engine.test.ts",
+    "test": "pnpm build && node --import tsx --test tests/engineering.test.ts tests/agent-sdk.test.ts tests/ci-engine.test.ts tests/quality-engine.test.ts tests/distribution.test.ts tests/release-check.test.mjs",
     "test:e2e": "node scripts/e2e.mjs",
     "verify": "pnpm typecheck && pnpm test && pnpm test:e2e",
-    "test:quality-demo": "node scripts/quality-demo.mjs"
+    "test:quality-demo": "node scripts/quality-demo.mjs",
+    "release:check": "node scripts/release-check.mjs",
+    "test:distribution": "node scripts/test-distribution.mjs",
+    "preflight": "node scripts/preflight.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",

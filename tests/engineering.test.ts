@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { buildIndex } from '../packages/project-indexer/src/index.js'
 import { buildRegistry, searchComponents } from '../packages/component-registry/src/index.js'
 import { evaluatePolicy } from '../packages/policy-engine/src/index.js'
-import { loadConfig, validName } from '../packages/contracts/src/index.js'
+import { loadConfig, validName, VERSION } from '../packages/contracts/src/index.js'
 import {
   planTemplate,
   planFeature,
@@ -236,7 +236,7 @@ test('模板清单描述生成计划且不复制至业务项目', (t) => {
   const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'weavefe-manifest-'))
   t.after(() => fs.rmSync(parent, { recursive: true, force: true }))
   const p = planTemplate(template, parent, 'test-admin')
-  assert.deepEqual(describePlan(p).template, { id: 'vue-admin', version: '0.7.0' })
+  assert.deepEqual(describePlan(p).template, { id: 'vue-admin', version: VERSION })
   assert(!p.entries.some((x) => x.path === '_template.json'))
   executePlan(p)
   assert(!fs.existsSync(path.join(p.target, '_template.json')))

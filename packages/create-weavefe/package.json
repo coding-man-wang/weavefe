@@ -1,6 +1,6 @@
 {
   "name": "create-weavefe",
-  "version": "0.7.0",
+  "version": "0.8.3",
   "description": "初始化 WeaveFE Vue 后台管理工作区",
   "type": "module",
   "bin": {
@@ -16,5 +16,17 @@
     "commander": "^14.0.2",
     "zod": "^4.1.12"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coding-man-wang/weavefe.git",
+    "directory": "packages/create-weavefe"
+  },
+  "homepage": "https://github.com/coding-man-wang/weavefe",
+  "bugs": {
+    "url": "https://github.com/coding-man-wang/weavefe/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

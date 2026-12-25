@@ -1,6 +1,6 @@
 {
   "name": "@weavefe/agent-ui",
-  "version": "0.7.0",
+  "version": "0.8.3",
   "description": "可复用 Vue Agent 运行、审批、差异与追踪面板（SFC 源码分发）",
   "type": "module",
   "exports": {
@@ -10,12 +10,27 @@
     "src"
   ],
   "peerDependencies": {
-    "@weavefe/agent-core": "^0.7.0",
+    "@weavefe/agent-core": "^0.8.3",
     "vue": "^3.5.24"
   },
   "devDependencies": {
     "@weavefe/agent-core": "workspace:*",
     "vue": "^3.5.24"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coding-man-wang/weavefe.git",
+    "directory": "packages/agent-ui"
+  },
+  "homepage": "https://github.com/coding-man-wang/weavefe",
+  "bugs": {
+    "url": "https://github.com/coding-man-wang/weavefe/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
 }

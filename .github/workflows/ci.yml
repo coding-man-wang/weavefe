@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -12,8 +12,25 @@ jobs:
         with:
           node-version: '24'
           cache: pnpm
+      - name: Check conflict markers and script syntax
+        run: node scripts/preflight.mjs
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
         env:
           WEAVEFE_E2E_BROWSER: "1"
           WEAVEFE_E2E_INSTALL_BROWSER: "1"
+      - name: Verify npm artifacts and independent consumers
+        run: |
+          pnpm release:check
+          pnpm test:distribution
+      - name: Upload validated npm candidate artifacts (no publish)
+        uses: actions/upload-artifact@v4
+        with:
+          name: weavefe-npm-candidate
+          path: |
+            release/*.tgz
+            release/release-manifest.json
+            release/e2e-summary.json
+            release/distribution-summary.json
+          if-no-files-found: error
+          retention-days: 14

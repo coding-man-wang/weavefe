@@ -1,6 +1,6 @@
 {
   "name": "@weavefe/agent-core",
-  "version": "0.7.0",
+  "version": "0.8.3",
   "description": "框架无关的 Agent 协议、事件归约与流式生命周期客户端",
   "type": "module",
   "exports": {
@@ -15,5 +15,20 @@
   "dependencies": {
     "zod": "^4.1.12"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coding-man-wang/weavefe.git",
+    "directory": "packages/agent-core"
+  },
+  "homepage": "https://github.com/coding-man-wang/weavefe",
+  "bugs": {
+    "url": "https://github.com/coding-man-wang/weavefe/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
 }

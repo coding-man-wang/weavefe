@@ -7,6 +7,7 @@ import { VERSION,findRoot,loadConfig,safePath } from '../../contracts/src/index.
 import { buildIndex } from '../../project-indexer/src/index.js'
 import { evaluatePolicy } from '../../policy-engine/src/index.js'
 import { buildRegistry, searchComponents } from '../../component-registry/src/index.js'
+import { planAdoption } from '../../templates/src/adopt.js'
 import { planFeature,describePlan,executePlan } from '../../templates/src/index.js'
 const cli=new Command().name('weavefe').description('WeaveFE 项目本地前端工程工具链').version(VERSION).option('--root <path>','项目位置（默认从当前目录向上查找）')
 const root=()=>findRoot(cli.opts().root??process.cwd())
@@ -16,6 +17,14 @@ function writeIndex(r:string,index:ReturnType<typeof buildIndex>){
   const dest=safePath(r,'.weavefe/index.json');const tmp=path.join(dir,'index-'+process.pid+'-'+Date.now()+'.tmp')
   try{fs.writeFileSync(tmp,JSON.stringify(index,null,2)+'\n',{flag:'wx'});fs.renameSync(tmp,dest)}finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp)}
 }
+cli.command('init').description('接入已有标准 Vue 3 pnpm 工作区（只创建架构配置）').option('--dry-run','仅预览，不写入文件').option('--json','以 JSON 格式输出').action((opts:{dryRun?:boolean;json?:boolean})=>{
+  const plan=planAdoption(cli.opts().root??process.cwd())
+  const preview=describePlan(plan)
+  const result=preview.conflict||opts.dryRun?{status:preview.conflict?'conflict':'preview',...preview}:executePlan(plan)
+  if(opts.json)print(result)
+  else console.log(result.status==='conflict'?'已有 engineering 目录，拒绝覆盖':(result.status==='preview'?'预览：':'已接入：')+result.target+'（仅架构配置，下一步执行 weavefe context build 和 weavefe check architecture）')
+  if(result.conflict)process.exitCode=1
+})
 cli.command('doctor').description('诊断项目与工作区').option('--json','以 JSON 格式输出').action((opts:{json?:boolean})=>{
   const r=root();const index=buildIndex(r)
   const out={status:index.diagnostics.length?'incomplete':'passed',root:r,version:VERSION,workspaces:index.units.map(u=>({name:u.name,kind:u.kind,path:u.path})),diagnostics:index.diagnostics}

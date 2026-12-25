@@ -1,6 +1,6 @@
 {
   "name": "@weavefe/cli",
-  "version": "0.7.0",
+  "version": "0.8.3",
   "description": "项目本地前端工程工具链",
   "type": "module",
   "bin": {
@@ -22,5 +22,17 @@
     "playwright": "1.56.1",
     "axe-core": "4.11.1"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coding-man-wang/weavefe.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/coding-man-wang/weavefe",
+  "bugs": {
+    "url": "https://github.com/coding-man-wang/weavefe/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

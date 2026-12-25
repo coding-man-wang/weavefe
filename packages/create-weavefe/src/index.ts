@@ -13,13 +13,14 @@ const program = new Command()
 program
   .argument('<name>', '小写短横线格式的项目名称')
   .option('--template <id>', '模板标识', 'vue-admin')
+  .option('--tooling <mode>', '工具包来源：bundled（本地安装包）或 registry（精确版本）', 'bundled')
   .option('--dry-run', '仅预览，不写入文件')
   .option('--json', '以 JSON 格式输出')
-  .action((name: string, opts: { template: string; dryRun?: boolean; json?: boolean }) => {
+  .action((name: string, opts: { template: string; tooling: 'bundled' | 'registry'; dryRun?: boolean; json?: boolean }) => {
     if (opts.template !== 'vue-admin') throw Error('当前仅支持 vue-admin 模板')
     const parent = fs.realpathSync(process.cwd())
     const template = path.join(path.dirname(fileURLToPath(import.meta.url)), 'template')
-    const plan = planTemplate(template, parent, name)
+    const plan = planTemplate(template, parent, name, opts.tooling)
     const result = opts.dryRun ? { status: 'preview', ...describePlan(plan) } : executePlan(plan)
     if (opts.json) console.log(JSON.stringify(result, null, 2))
     else {

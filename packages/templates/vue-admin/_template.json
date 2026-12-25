@@ -1,6 +1,6 @@
 {
   "id": "vue-admin",
-  "version": "0.7.0",
+  "version": "0.8.3",
   "framework": "vue3",
   "variables": {
     "projectName": {

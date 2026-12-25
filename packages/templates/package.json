@@ -1,6 +1,6 @@
 {
   "name": "@weavefe/templates",
-  "version": "0.7.0",
+  "version": "0.8.3",
   "private": true,
   "type": "module"
 }

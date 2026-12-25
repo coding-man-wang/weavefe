@@ -5,9 +5,10 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 const source=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')
+const version=JSON.parse(fs.readFileSync(path.join(source,'package.json'),'utf8')).version
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'weavefe-e2e-'))
 const runner=path.join(tmp,'runner');fs.mkdirSync(runner)
-fs.writeFileSync(path.join(runner,'package.json'),JSON.stringify({name:'weavefe-e2e-runner',private:true,packageManager:'pnpm@11.25.0',dependencies:{'create-weavefe':'file:'+path.join(source,'release/create-weavefe-0.7.0.tgz').replaceAll('\\','/')}}))
+fs.writeFileSync(path.join(runner,'package.json'),JSON.stringify({name:'weavefe-e2e-runner',private:true,packageManager:'pnpm@11.25.0',dependencies:{'create-weavefe':'file:'+path.join(source,'release/create-weavefe-'+version+'.tgz').replaceAll('\\','/')}}))
 const steps=[]
 function run(cwd,args,expected=0,{json=false}={}){
  const result=spawnSync('pnpm',args,{cwd,encoding:'utf8',shell:process.platform==='win32',timeout:240000,maxBuffer:8*1024*1024})
@@ -25,7 +26,7 @@ try{
  run(runner,['exec','create-weavefe','sample-admin']);const app=path.join(runner,'sample-admin')
  assert(fs.readFileSync(path.join(app,'.gitignore'),'utf8').includes('node_modules/'))
  assert(!fs.existsSync(path.join(app,'_gitignore')))
- for(const p of ['agent-core','agent-vue','agent-ui'])assert(fs.existsSync(path.join(app,'.weavefe-tooling/weavefe-'+p+'-0.7.0.tgz')))
+ for(const p of ['agent-core','agent-vue','agent-ui'])assert(fs.existsSync(path.join(app,'.weavefe-tooling/weavefe-'+p+'-'+version+'.tgz')))
  run(runner,['exec','create-weavefe','sample-admin'],1)
  run(app,['install','--no-frozen-lockfile'])
  run(app,['install','--frozen-lockfile'])

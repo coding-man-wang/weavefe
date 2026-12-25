@@ -1,6 +1,6 @@
 {
   "name": "@weavefe/agent-vue",
-  "version": "0.7.0",
+  "version": "0.8.3",
   "description": "Vue 3 Agent 客户端组合式 API 适配器",
   "type": "module",
   "exports": {
@@ -13,12 +13,27 @@
     "dist"
   ],
   "peerDependencies": {
-    "@weavefe/agent-core": "^0.7.0",
+    "@weavefe/agent-core": "^0.8.3",
     "vue": "^3.5.24"
   },
   "devDependencies": {
     "@weavefe/agent-core": "workspace:*",
     "vue": "^3.5.24"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coding-man-wang/weavefe.git",
+    "directory": "packages/agent-vue"
+  },
+  "homepage": "https://github.com/coding-man-wang/weavefe",
+  "bugs": {
+    "url": "https://github.com/coding-man-wang/weavefe/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
 }
